@@ -16,9 +16,13 @@ class Registration(models.Model):
         ATTENDED = "ATTENDED", "Attended"
 
     event = models.ForeignKey("events.Event", on_delete=models.CASCADE, related_name="registrations", db_index=True)
-    participant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="registrations", db_index=True)
+    participant = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="registrations", db_index=True
+    )
     registered_at = models.DateTimeField(default=timezone.now, db_index=True)
-    payment_status = models.CharField(max_length=10, choices=PaymentStatus.choices, default=PaymentStatus.PENDING, db_index=True)
+    payment_status = models.CharField(
+        max_length=10, choices=PaymentStatus.choices, default=PaymentStatus.PENDING, db_index=True
+    )
     attendance_status = models.CharField(
         max_length=15, choices=AttendanceStatus.choices, default=AttendanceStatus.REGISTERED, db_index=True
     )

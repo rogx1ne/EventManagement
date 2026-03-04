@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
-from django.views.decorators.http import require_POST
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from accounts.utils import is_admin, is_organizer, is_participant, role_required
 from events.models import Event
@@ -22,8 +22,11 @@ def register_for_event(request: HttpRequest, event_id: int) -> HttpResponse:
         raise PermissionDenied
 
     with transaction.atomic():
+        qs = Event.objects
+        if connection.features.has_select_for_update:
+            qs = qs.select_for_update()
         event = get_object_or_404(
-            Event.objects.select_for_update(),
+            qs,
             pk=event_id,
             is_active=True,
             start_datetime__gte=timezone.now(),

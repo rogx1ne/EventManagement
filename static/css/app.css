@@ -1,0 +1,32 @@
+:root {
+  --app-card-radius: 14px;
+}
+
+body {
+  background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 40%);
+}
+
+.navbar-brand {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.card {
+  border-radius: var(--app-card-radius);
+}
+
+.table thead th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6c757d;
+}
+
+.table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.badge-role {
+  font-weight: 600;
+}
+

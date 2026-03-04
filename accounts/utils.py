@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from functools import wraps
 
-from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 
 from .models import User
 
@@ -34,4 +34,3 @@ def role_required(*roles: str):
         return _wrapped
 
     return decorator
-

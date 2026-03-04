@@ -28,7 +28,9 @@ class Event(models.Model):
         validators=[MinValueValidator(Decimal("0.00"))],
     )
     max_capacity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
-    organizer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="organized_events", db_index=True)
+    organizer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="organized_events", db_index=True
+    )
     created_at = models.DateTimeField(default=timezone.now)
     is_active = models.BooleanField(default=True, db_index=True)
 
@@ -74,4 +76,3 @@ class Event(models.Model):
         if self.event_type != self.EventType.PAID or self.ticket_price is None:
             return Decimal("0.00")
         return self.ticket_price * Decimal(self.paid_registrations_count())
-

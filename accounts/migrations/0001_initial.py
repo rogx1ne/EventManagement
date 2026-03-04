@@ -58,7 +58,15 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("date_joined", models.DateTimeField(default=django.utils.timezone.now, verbose_name="date joined")),
-                ("role", models.CharField(choices=[("ADMIN", "Admin"), ("ORGANIZER", "Organizer"), ("PARTICIPANT", "Participant")], db_index=True, default="PARTICIPANT", max_length=20)),
+                (
+                    "role",
+                    models.CharField(
+                        choices=[("ADMIN", "Admin"), ("ORGANIZER", "Organizer"), ("PARTICIPANT", "Participant")],
+                        db_index=True,
+                        default="PARTICIPANT",
+                        max_length=20,
+                    ),
+                ),
                 (
                     "groups",
                     models.ManyToManyField(

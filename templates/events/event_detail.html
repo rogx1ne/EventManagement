@@ -4,7 +4,9 @@
   <div class="card shadow-sm">
     <div class="card-body">
       <h1 class="h4">{{ event.title }}</h1>
-      <div class="text-muted">{{ event.location }} • {{ event.start_datetime }} → {{ event.end_datetime }}</div>
+      <div class="text-muted">
+        {{ event.location }} • {{ event.start_datetime|date:"M j, Y, P" }} → {{ event.end_datetime|date:"M j, Y, P" }}
+      </div>
       <hr />
       <p>{{ event.description }}</p>
       <div class="d-flex gap-2">
@@ -15,4 +17,3 @@
     </div>
   </div>
 {% endblock %}
-

@@ -58,7 +58,7 @@
                   <tr>
                     <td>{{ event.title }}</td>
                     <td>{{ event.location }}</td>
-                    <td>{{ event.start_datetime }}</td>
+                    <td>{{ event.start_datetime|date:"M j, Y, P" }}</td>
                     <td>{{ event.get_event_type_display }}</td>
                     <td>
                       {% if event.event_type == "PAID" %}
@@ -87,6 +87,30 @@
               </tbody>
             </table>
           </div>
+
+          {% if events.has_other_pages %}
+            <nav aria-label="Events pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item {% if not events.has_previous %}disabled{% endif %}">
+                  <a
+                    class="page-link"
+                    href="{% if events.has_previous %}?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ events.previous_page_number }}{% else %}#{% endif %}"
+                    >Prev</a
+                  >
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link">Page {{ events.number }} of {{ events.paginator.num_pages }}</span>
+                </li>
+                <li class="page-item {% if not events.has_next %}disabled{% endif %}">
+                  <a
+                    class="page-link"
+                    href="{% if events.has_next %}?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ events.next_page_number }}{% else %}#{% endif %}"
+                    >Next</a
+                  >
+                </li>
+              </ul>
+            </nav>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -94,7 +118,10 @@
     <div class="col-lg-5">
       <div class="card shadow-sm">
         <div class="card-body">
-          <h2 class="h6">My Registrations</h2>
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">My Registrations</h2>
+            <span class="text-muted small">Showing latest {{ my_regs|length }} of {{ my_regs_total }}</span>
+          </div>
           <div class="table-responsive">
             <table class="table table-sm align-middle">
               <thead>
@@ -107,7 +134,10 @@
               <tbody>
                 {% for reg in my_regs %}
                   <tr>
-                    <td>{{ reg.event.title }}</td>
+                    <td>
+                      <div>{{ reg.event.title }}</div>
+                      <div class="text-muted small">{{ reg.event.start_datetime|date:"M j, Y, P" }}</div>
+                    </td>
                     <td>
                       <div class="small">Payment: {{ reg.get_payment_status_display }}</div>
                       <div class="small">Attendance: {{ reg.get_attendance_status_display }}</div>
@@ -115,7 +145,13 @@
                     <td class="text-end">
                       <form method="post" action="{% url 'cancel_registration' reg.id %}">
                         {% csrf_token %}
-                        <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                        <button
+                          class="btn btn-outline-danger btn-sm"
+                          type="submit"
+                          onclick="return confirm('Cancel this registration?')"
+                        >
+                          Cancel
+                        </button>
                       </form>
                     </td>
                   </tr>
@@ -130,4 +166,3 @@
     </div>
   </div>
 {% endblock %}
-

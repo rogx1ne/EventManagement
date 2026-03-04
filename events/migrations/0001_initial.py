@@ -24,12 +24,34 @@ class Migration(migrations.Migration):
                 ("location", models.CharField(db_index=True, max_length=255)),
                 ("start_datetime", models.DateTimeField(db_index=True)),
                 ("end_datetime", models.DateTimeField()),
-                ("event_type", models.CharField(choices=[("FREE", "Free"), ("PAID", "Paid")], db_index=True, default="FREE", max_length=10)),
-                ("ticket_price", models.DecimalField(blank=True, decimal_places=2, max_digits=10, null=True, validators=[django.core.validators.MinValueValidator(Decimal("0.00"))])),
+                (
+                    "event_type",
+                    models.CharField(
+                        choices=[("FREE", "Free"), ("PAID", "Paid")], db_index=True, default="FREE", max_length=10
+                    ),
+                ),
+                (
+                    "ticket_price",
+                    models.DecimalField(
+                        blank=True,
+                        decimal_places=2,
+                        max_digits=10,
+                        null=True,
+                        validators=[django.core.validators.MinValueValidator(Decimal("0.00"))],
+                    ),
+                ),
                 ("max_capacity", models.PositiveIntegerField(validators=[django.core.validators.MinValueValidator(1)])),
                 ("created_at", models.DateTimeField(default=django.utils.timezone.now)),
                 ("is_active", models.BooleanField(db_index=True, default=True)),
-                ("organizer", models.ForeignKey(db_index=True, on_delete=django.db.models.deletion.CASCADE, related_name="organized_events", to=settings.AUTH_USER_MODEL)),
+                (
+                    "organizer",
+                    models.ForeignKey(
+                        db_index=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="organized_events",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
                 "ordering": ["-start_datetime"],
@@ -52,4 +74,3 @@ class Migration(migrations.Migration):
             index=models.Index(fields=["organizer"], name="event_organizer_idx"),
         ),
     ]
-

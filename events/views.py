@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -82,15 +85,24 @@ def event_participants(request: HttpRequest, event_id: int) -> HttpResponse:
     if not is_admin(request.user) and event.organizer_id != request.user.id:
         raise PermissionDenied
 
-    registrations = (
+    q = (request.GET.get("q") or "").strip()
+    registrations_qs = (
         Registration.objects.filter(event=event, is_cancelled=False)
         .select_related("participant")
         .order_by("participant__username")
     )
+    if q:
+        registrations_qs = registrations_qs.filter(
+            Q(participant__username__icontains=q) | Q(participant__email__icontains=q)
+        )
+
+    paginator = Paginator(registrations_qs, 25)
+    registrations = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "events/event_participants.html",
-        {"event": event, "registrations": registrations},
+        {"event": event, "registrations": registrations, "q": q, "pagination_query": urlencode({"q": q}) if q else ""},
     )
 
 
@@ -100,4 +112,3 @@ def event_detail(request: HttpRequest, event_id: int) -> HttpResponse:
     if not is_admin(request.user) and event.organizer_id != request.user.id:
         raise PermissionDenied
     return render(request, "events/event_detail.html", {"event": event})
-

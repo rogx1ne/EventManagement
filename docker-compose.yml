@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-event_management}
+      MYSQL_USER: ${MYSQL_USER:-event_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-event_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  web:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DJANGO_ENV: ${DJANGO_ENV:-dev}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-127.0.0.1,localhost}
+      DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-INFO}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-event_management}
+      MYSQL_USER: ${MYSQL_USER:-event_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-event_pass}
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+    ports:
+      - "8000:8000"
+    command: ["/app/docker/entrypoint.sh", "python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+volumes:
+  mysql_data:
+

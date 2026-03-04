@@ -15,4 +15,3 @@ class PaymentUpdateForm(forms.ModelForm):
     class Meta:
         model = Registration
         fields = ["payment_status"]
-

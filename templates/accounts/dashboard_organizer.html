@@ -2,8 +2,24 @@
 {% block title %}Organizer Dashboard{% endblock %}
 {% block content %}
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Organizer Dashboard</h1>
-    <a class="btn btn-primary" href="{% url 'event_create' %}">Create Event</a>
+    <div>
+      <h1 class="h4 mb-0">Organizer Dashboard</h1>
+      <div class="text-muted small">Manage your events and participants.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="get" class="d-flex gap-2">
+        <input
+          class="form-control form-control-sm"
+          type="search"
+          name="q"
+          placeholder="Search title or location…"
+          value="{{ q }}"
+          style="max-width: 240px"
+        />
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Search</button>
+      </form>
+      <a class="btn btn-primary btn-sm" href="{% url 'event_create' %}">Create Event</a>
+    </div>
   </div>
 
   <div class="card shadow-sm">
@@ -27,7 +43,7 @@
             {% for event in events %}
               <tr>
                 <td>{{ event.title }}</td>
-                <td>{{ event.start_datetime }}</td>
+                <td>{{ event.start_datetime|date:"M j, Y, P" }}</td>
                 <td>{{ event.get_event_type_display }}</td>
                 <td>{{ event.max_capacity }}</td>
                 <td>{{ event.available_seats }}</td>
@@ -40,12 +56,39 @@
                 </td>
               </tr>
             {% empty %}
-              <tr><td colspan="8" class="text-muted">No events yet.</td></tr>
+              <tr>
+                <td colspan="8" class="text-muted">
+                  No events{% if q %} found for “{{ q }}”{% else %} yet{% endif %}.
+                </td>
+              </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
+
+      {% if events.has_other_pages %}
+        <nav aria-label="Events pagination">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item {% if not events.has_previous %}disabled{% endif %}">
+              <a
+                class="page-link"
+                href="{% if events.has_previous %}?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ events.previous_page_number }}{% else %}#{% endif %}"
+                >Prev</a
+              >
+            </li>
+            <li class="page-item disabled">
+              <span class="page-link">Page {{ events.number }} of {{ events.paginator.num_pages }}</span>
+            </li>
+            <li class="page-item {% if not events.has_next %}disabled{% endif %}">
+              <a
+                class="page-link"
+                href="{% if events.has_next %}?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ events.next_page_number }}{% else %}#{% endif %}"
+                >Next</a
+              >
+            </li>
+          </ul>
+        </nav>
+      {% endif %}
     </div>
   </div>
 {% endblock %}
-

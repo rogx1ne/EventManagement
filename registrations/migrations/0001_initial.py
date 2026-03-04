@@ -18,11 +18,43 @@ class Migration(migrations.Migration):
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("registered_at", models.DateTimeField(db_index=True, default=django.utils.timezone.now)),
-                ("payment_status", models.CharField(choices=[("PENDING", "Pending"), ("PAID", "Paid")], db_index=True, default="PENDING", max_length=10)),
-                ("attendance_status", models.CharField(choices=[("REGISTERED", "Registered"), ("ATTENDED", "Attended")], db_index=True, default="REGISTERED", max_length=15)),
+                (
+                    "payment_status",
+                    models.CharField(
+                        choices=[("PENDING", "Pending"), ("PAID", "Paid")],
+                        db_index=True,
+                        default="PENDING",
+                        max_length=10,
+                    ),
+                ),
+                (
+                    "attendance_status",
+                    models.CharField(
+                        choices=[("REGISTERED", "Registered"), ("ATTENDED", "Attended")],
+                        db_index=True,
+                        default="REGISTERED",
+                        max_length=15,
+                    ),
+                ),
                 ("is_cancelled", models.BooleanField(db_index=True, default=False)),
-                ("event", models.ForeignKey(db_index=True, on_delete=django.db.models.deletion.CASCADE, related_name="registrations", to="events.event")),
-                ("participant", models.ForeignKey(db_index=True, on_delete=django.db.models.deletion.CASCADE, related_name="registrations", to=settings.AUTH_USER_MODEL)),
+                (
+                    "event",
+                    models.ForeignKey(
+                        db_index=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="registrations",
+                        to="events.event",
+                    ),
+                ),
+                (
+                    "participant",
+                    models.ForeignKey(
+                        db_index=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="registrations",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
                 "ordering": ["-registered_at"],
@@ -41,4 +73,3 @@ class Migration(migrations.Migration):
             constraint=models.UniqueConstraint(fields=("event", "participant"), name="uniq_event_participant"),
         ),
     ]
-
